@@ -330,8 +330,24 @@
   "id": "0978e5b1-baf5-477d-9ca4-c0c94c29ccc5",
   "tid": "12e133ed-55d2-4ba4-9299-ed303804beef",
   "version": 1,
-  "active": true,
+  "active": false,
   "draft": false,
   "created_at": "2026-12-03T08:45:32.195Z"
+ },
+ {
+  "name": "酬酢津貼申請表",
+  "by": "SAM",
+  "code": "006C-HQB",
+  "category": "營運部",
+  "note": "",
+  "field_count": 19,
+  "file_path": "data/files/5887523e-f083-44a9-8b6b-10f86c06dcbd.pdf",
+  "thumb_path": "data/files/5887523e-f083-44a9-8b6b-10f86c06dcbd.jpg",
+  "id": "e700575a-c673-4986-9a24-14fec467f1f0",
+  "tid": "12e133ed-55d2-4ba4-9299-ed303804beef",
+  "version": 2,
+  "active": true,
+  "draft": false,
+  "created_at": "2026-12-09T08:38:41.916Z"
  }
 ]

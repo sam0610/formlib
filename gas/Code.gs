@@ -87,7 +87,7 @@ function handle_(q) {
   var me = whoami_(q.session);
   var A = {
     me: function () { return { user: me }; },
-    list: function () { return { items: listItems_(me) }; },
+    list: function () { return { items: listItems_(me), user: me }; },
     file: function () { return { b64: fileB64_(q.id, me) }; }
   };
   var ADMIN = {

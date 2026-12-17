@@ -13,11 +13,13 @@
  *   FOLDER_ID    Drive 資料夾 ID（setup() 自動建立）
  *   SHEET_ID     使用者名單 Sheet ID（setup() 自動建立）
  *   SECRET       簽登入憑證用嘅隨機字串（setup() 自動產生，唔好外洩）
+ *   WEBAPP_URL   （可選）部署網址；冇填就自動用 ScriptApp.getService().getUrl()，用嚟砌電郵入面嘅批准連結
  */
 
 var SESSION_DAYS = 30;          // 登入一次記住幾多日
 var KEEP_VERSIONS = 3;          // 每個範本保留幾多個版本（同 GitHub 版一樣）
-var ROLES = ['admin', 'user', 'pending'];
+var ROLES = ['admin', 'user', 'pending', 'rejected'];
+var MAIL_LINK_DAYS = 14;        // 電郵批准／拒絕連結有效日數
 
 /* ---------------- 一次性設定 ---------------- */
 
@@ -71,7 +73,61 @@ function importFromGitHub() {
 
 /* ---------------- 網址入口 ---------------- */
 
-function doGet() { return ContentService.createTextOutput('表格範本庫 API 運作中'); }
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.a) return mailAction_(p);
+  return ContentService.createTextOutput('表格範本庫 API 運作中');
+}
+
+/* ---------------- 新申請電郵通知（一撳批准／拒絕） ---------------- */
+
+function webUrl_() { return prop_('WEBAPP_URL') || ScriptApp.getService().getUrl(); }
+function mailSig_(a, email, x) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature('mail|' + a + '|' + email + '|' + x, prop_('SECRET'))); }
+function mailLink_(a, email) {
+  var x = Date.now() + MAIL_LINK_DAYS * 864e5;
+  return webUrl_() + '?a=' + a + '&e=' + encodeURIComponent(email) + '&x=' + x + '&s=' + encodeURIComponent(mailSig_(a, email, x));
+}
+function esc_(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+/** 有新申請：電郵通知所有主管（擁有人一定收到），附「批准」「拒絕」掣 */
+function notifyAdmins_(u) {
+  try {
+    var to = {}; to[owner_()] = 1;
+    users_().rows.forEach(function (r) { if (r.role === 'admin') to[r.email] = 1; });
+    var who = (u.name ? u.name + ' ' : '') + '<' + u.email + '>';
+    var btn = function (href, label, bg) { return '<a href="' + esc_(href) + '" style="display:inline-block;padding:12px 28px;margin:0 8px 8px 0;border-radius:8px;background:' + bg + ';color:#fff;font-weight:700;text-decoration:none;font-size:16px">' + label + '</a>'; };
+    var html = '<div style="font-family:-apple-system,Segoe UI,PingFang TC,Microsoft JhengHei,sans-serif;font-size:15px;color:#1d2330;max-width:520px">'
+      + '<h2 style="font-size:18px;margin:0 0 12px">表格範本庫：有新使用者申請</h2>'
+      + '<p style="margin:0 0 4px"><b>' + esc_(u.name || '（冇名）') + '</b></p><p style="margin:0 0 16px;color:#667088">' + esc_(u.email) + '</p>'
+      + btn(mailLink_('approve', u.email), '✓ 批准', '#1f9d6b') + btn(mailLink_('reject', u.email), '✕ 拒絕', '#d1434b')
+      + '<p style="margin:16px 0 0;color:#667088;font-size:12px">連結 ' + MAIL_LINK_DAYS + ' 日內有效。亦可以喺範本庫右上「名單」處理。唔認識呢個人就撳「拒絕」。</p></div>';
+    MailApp.sendEmail({ to: Object.keys(to).join(','), subject: '【表格範本庫】新使用者申請：' + who, htmlBody: html, body: '表格範本庫有新使用者申請：' + who + '\n批准：' + mailLink_('approve', u.email) + '\n拒絕：' + mailLink_('reject', u.email), name: '表格範本庫' });
+  } catch (e) { Logger.log('寄通知電郵失敗：' + e); }   // 寄唔到都唔阻申請
+}
+
+function page_(title, msg, color) {
+  return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1"><div style="font-family:-apple-system,Segoe UI,PingFang TC,Microsoft JhengHei,sans-serif;max-width:420px;margin:15vh auto;padding:24px;text-align:center;border:1px solid #e1e4ea;border-radius:14px">'
+    + '<div style="font-size:40px;color:' + color + '">' + (color === '#1f9d6b' ? '✓' : color === '#d1434b' ? '✕' : 'ⓘ') + '</div><h2 style="margin:8px 0">' + esc_(title) + '</h2><p style="color:#667088">' + esc_(msg) + '</p></div>').setTitle('表格範本庫');
+}
+
+/** 電郵連結：驗證簽名同有效期，然後批准／拒絕 */
+function mailAction_(p) {
+  var a = p.a, email = String(p.e || '').toLowerCase(), x = Number(p.x);
+  if ((a !== 'approve' && a !== 'reject') || !email || !x || p.s !== mailSig_(a, email, x)) return page_('連結無效', '請喺範本庫「名單」處理。', '#d1434b');
+  if (x < Date.now()) return page_('連結已過期', '請喺範本庫「名單」處理 ' + email + '。', '#e8a317');
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var U = users_(), u = U.find(email);
+    if (!u) return page_('搵唔到申請', email + ' 已經唔喺名單（可能已被移除）。', '#e8a317');
+    if (u.role === 'admin' || u.role === 'user') return page_('已經批准咗', email + ' 已經係' + (u.role === 'admin' ? '主管' : '同事') + '，唔使再處理。', '#1f9d6b');
+    if (a === 'approve') { U.set(u, 'role', 'user'); return page_('已批准', email + ' 而家可以登入範本庫（角色：同事）。', '#1f9d6b'); }
+    if (u.role === 'rejected') return page_('已經拒絕咗', email + ' 嘅申請之前已經拒絕。', '#d1434b');
+    U.set(u, 'role', 'rejected'); return page_('已拒絕', email + ' 嘅申請已拒絕，佢登入會見到「申請已被拒絕」。', '#d1434b');
+  } finally { lock.releaseLock(); }
+}
+
+/** 喺編輯器行一次：授權寄電郵，同寄一封測試信俾自己 */
+function testEmail() { notifyAdmins_({ email: 'test@example.com', name: '測試申請（唔使理）' }); Logger.log('已寄測試電郵俾主管，請查收。'); }
 
 function doPost(e) {
   var out;
@@ -145,7 +201,9 @@ function login_(credential) {
       var role = g.email === owner_() ? 'admin' : 'pending';
       U.sh.appendRow([g.email, role, g.name, role === 'admin' ? now : '', role === 'pending' ? now : '']);
       u = { email: g.email, role: role, name: g.name };
+      if (role === 'pending') notifyAdmins_(u);
     } else {
+      if (u.role === 'rejected') throw fail_('auth', '你嘅申請已被拒絕，如有需要請直接搵主管');
       if (g.email === owner_() && u.role !== 'admin') { U.set(u, 'role', 'admin'); u.role = 'admin'; }
       if (u.role !== 'pending') { U.set(u, 'last_login', now); if (g.name && g.name !== u.name) U.set(u, 'name', g.name); }
     }
@@ -170,6 +228,7 @@ function whoami_(session) {
   if (!p.x || p.x < Date.now()) throw fail_('auth', '登入已過期，請重新登入');
   var u = users_().find(p.e);
   if (!u) throw fail_('auth', '你已被移出使用者名單');
+  if (u.role === 'rejected') throw fail_('auth', '你嘅申請已被拒絕，如有需要請直接搵主管');
   if (u.role === 'pending') throw fail_('pending', '等緊主管批准', { user: { email: u.email, name: u.name, role: u.role } });
   return { email: u.email, name: u.name, role: u.role };
 }
@@ -194,7 +253,7 @@ function users_() {
 function setUser_(email, role) {
   email = String(email || '').trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw fail_('bad', '電郵格式唔啱');
-  if (role !== 'admin' && role !== 'user') throw fail_('bad', '角色只可以係主管或同事');
+  if (role !== 'admin' && role !== 'user' && role !== 'rejected') throw fail_('bad', '角色只可以係主管、同事或拒絕');
   if (email === owner_() && role !== 'admin') throw fail_('bad', '擁有人一定係主管');
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {

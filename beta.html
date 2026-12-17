@@ -306,7 +306,7 @@ body.handmode .pages,body.handmode .pages *{cursor:grab!important}body.panning .
 .urow{display:flex;gap:6px;margin:10px 0}.urow input{flex:1;min-width:0}.urow select{flex:none;width:auto}
 .urow select{height:36px;border:1px solid var(--line);border-radius:9px;font:inherit;background:var(--bg);color:var(--ink);padding:0 6px}
 .ul .vi .em{flex:1;min-width:0;font-size:13px}.ul .vi .em div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ul .vi .em div+div{color:var(--mute);font-size:11.5px}
-.ul .vi.pd{background:var(--warn-soft)}
+.ul .vi.pd{background:var(--warn-soft)}.ul .vi.rj{opacity:.6}
 .ul .chip{border:0;white-space:nowrap;font:inherit;font-size:11.5px;cursor:pointer}.ul .chip:disabled{cursor:default}
 .ul .chip.ad{background:var(--pri-soft);color:var(--pri-ink)}.ul .chip.us{color:var(--mute)}.ul .chip.pdc{background:transparent;color:var(--warn-ink);cursor:default}
 .btn.sm{height:28px;padding:0 10px}.login.g .btn{height:42px;margin-top:0;font-weight:600;gap:6px}.login.g .btn .ic{width:16px;height:16px}
@@ -792,12 +792,12 @@ function showUsers() {
   const m = modal('<div class="spin"></div>'); $('.dlg', m).classList.add('ul');
   const draw = async () => {
     let j; try { j = await GDrive.call('users'); } catch (e) { $('.dlg', m).innerHTML = `<p class="msg">${esc(e.message)}</p><div class="acts"><button class="btn" id="ux">關閉</button></div>`; $('#ux', m).onclick = () => m.remove(); return; }
-    const ord = { pending: 0, admin: 1, user: 2 }, us = j.users.sort((a, b) => ord[a.role] - ord[b.role] || a.email.localeCompare(b.email));
+    const ord = { pending: 0, admin: 1, user: 2, rejected: 3 }, us = j.users.sort((a, b) => ord[a.role] - ord[b.role] || a.email.localeCompare(b.email));
     $('.dlg', m).innerHTML = `<h3>使用者名單</h3><p class="note">只有名單上嘅 Gmail 先可以開範本庫。名單存喺你 Google Drive 嘅 Google Sheet。</p>
     <div class="row urow"><input id="ue" type="email" placeholder="輸入 Gmail，例如 abc@gmail.com" autocomplete="off"><select id="ur"><option value="user">同事</option><option value="admin">主管</option></select><button class="btn pri" id="ua">加入</button></div>
-    <div class="vlist">${us.map(u => `<div class="vi ${u.role === 'pending' ? 'pd' : ''}">${avatar(u)}<div class="em"><div>${esc(u.email)}</div><div>${u.role === 'pending' ? '申請中 · ' + esc(fmtDate(u.requested_at)) : esc((u.name ? u.name + ' · ' : '') + rel(u.last_login))}</div></div>
-      ${u.role === 'pending' ? `<span class="chip pdc">待批准</span><button class="btn pri sm" data-ok="${esc(u.email)}">批准</button>` : `<button class="chip ${u.role === 'admin' ? 'ad' : 'us'}" data-rl="${esc(u.email)}" ${u.email === j.owner ? 'disabled title="擁有人一定係主管"' : 'title="撳一下轉換主管／同事"'}>${u.role === 'admin' ? '主管' : '同事'}</button>`}
-      ${u.email === j.owner || u.email === S.user.email ? '<span style="width:26px"></span>' : `<button class="ib dng" data-rm="${esc(u.email)}" title="${u.role === 'pending' ? '拒絕' : '移除'}">${ic('x', 16)}</button>`}</div>`).join('') || '<p class="note">未有使用者</p>'}</div>
+    <div class="vlist">${us.map(u => `<div class="vi ${u.role === 'pending' ? 'pd' : u.role === 'rejected' ? 'rj' : ''}">${avatar(u)}<div class="em"><div>${esc(u.email)}</div><div>${u.role === 'pending' || u.role === 'rejected' ? (u.role === 'pending' ? '申請中 · ' : '已拒絕 · 申請於 ') + esc(fmtDate(u.requested_at)) : esc((u.name ? u.name + ' · ' : '') + rel(u.last_login))}</div></div>
+      ${u.role === 'pending' || u.role === 'rejected' ? `<span class="chip pdc">${u.role === 'pending' ? '待批准' : '已拒絕'}</span><button class="btn pri sm" data-ok="${esc(u.email)}">批准</button>` : `<button class="chip ${u.role === 'admin' ? 'ad' : 'us'}" data-rl="${esc(u.email)}" ${u.email === j.owner ? 'disabled title="擁有人一定係主管"' : 'title="撳一下轉換主管／同事"'}>${u.role === 'admin' ? '主管' : '同事'}</button>`}
+      ${u.email === j.owner || u.email === S.user.email ? '<span style="width:26px"></span>' : `<button class="ib dng" data-rm="${esc(u.email)}" title="${u.role === 'pending' ? '拒絕申請' : u.role === 'rejected' ? '從名單刪除（佢可以再申請）' : '移除'}">${ic('x', 16)}</button>`}</div>`).join('') || '<p class="note">未有使用者</p>'}</div>
     <div class="acts"><button class="btn" id="ux">關閉</button></div>`;
     const run = async (fn, okMsg) => { try { await fn(); toast(okMsg); await draw(); } catch (e) { toast(e.message, true); } };
     const add = () => { const e = $('#ue', m).value.trim(); if (!e) return; run(() => GDrive.call('setUser', { email: e, role: $('#ur', m).value }), '已加入'); };
@@ -805,7 +805,7 @@ function showUsers() {
     $('#ux', m).onclick = () => m.remove();
     m.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => run(() => GDrive.call('setUser', { email: b.dataset.ok, role: 'user' }), '已批准'));
     m.querySelectorAll('[data-rl]').forEach(b => b.onclick = () => { const u = us.find(x => x.email === b.dataset.rl); run(() => GDrive.call('setUser', { email: u.email, role: u.role === 'admin' ? 'user' : 'admin' }), '已更改'); });
-    m.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const u = us.find(x => x.email === b.dataset.rm); if (!(await ask(`${u.role === 'pending' ? '拒絕' : '移除'} ${u.email}？佢會即時入唔到範本庫`))) return; run(() => GDrive.call('delUser', { email: u.email }), '已移除'); });
+    m.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const u = us.find(x => x.email === b.dataset.rm); if (u.role === 'pending') return run(() => GDrive.call('setUser', { email: u.email, role: 'rejected' }), '已拒絕'); if (!(await ask(u.role === 'rejected' ? `從名單刪除 ${u.email}？刪除後佢可以再申請` : `移除 ${u.email}？佢會即時入唔到範本庫`))) return; run(() => GDrive.call('delUser', { email: u.email }), '已移除'); });
   };
   draw();
 }

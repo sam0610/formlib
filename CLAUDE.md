@@ -77,7 +77,7 @@ icons/  README.md  CLAUDE.md
 | v63 | 加密 PDF 可讀取：逐頁畫成 JPEG 重組成冇加密 PDF（上限 60 頁）；要開啟密碼就提示先移除 | `flattenEncrypted` `loadPdf` |
 | （字型） | 補 `fonts/font.ttf`、`fonts/serif.ttf`，修正發佈時「找不到中文字型」 | — |
 | v64 | 欄位「固定（唔俾填寫）」：右鍵選單 + 欄位設定剔選框；文字、剔選、單選、下拉都得（簽名唔得） | `f.fixed`、`.fb.fx`、`.fin.fx` |
-| v65 | Google 模式：Google 登入 + Apps Script + Drive；使用者名單（Sheet）、新申請電郵一撳批准／拒絕；PDF編輯器 v3.79.0 範本庫同步改用 Google 登入（共用 localStorage `flgd`） | `GD` `GDrive` `GDSESS` `renderGLogin` `showUsers`；`gas/Code.gs` |
+| v65 | Google 模式：Google 登入 + Apps Script + Drive；使用者名單（Sheet）、新申請電郵一撳批准／拒絕；PDF編輯器 v3.79.0、NXPDF-Lite v0.5.0 範本庫同步改用 Google 登入（共用 localStorage `flgd`）；而家冇程式再讀 `data/` | `GD` `GDrive` `GDSESS` `renderGLogin` `showUsers`；`gas/Code.gs` |
 
 ### 「固定」點運作（v64）
 - 資料：`f.fixed`；單選組成組一齊固定。
@@ -90,7 +90,6 @@ icons/  README.md  CLAUDE.md
 **已知限制**
 - Google 模式：每次讀寫經 Apps Script 約 1–3 秒；Apps Script 每日用量有上限；電郵每日最多約 100 封（私人 Gmail）。
 - 舊 `data/` 同 git 歷史仍然公開，未清。
-- NXPDF-Lite（`pdf-form-tool/lite/`）範本庫仲讀緊公開 GitHub `data/index.json`，未改 Google 登入。
 - 加密 PDF 轉成圖片版本：文字唔可以選取，檔案變大，最多 60 頁。（PDF編輯器用 qpdf wasm 真正解密，將來可以考慮照搬。）
 - `fonts/mono.ttf`（等寬）冇補，揀等寬字型加中文可能出錯。
 - 字型只有繁體常用字 + 粵語常用字，冷僻字顯示唔到。

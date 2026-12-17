@@ -1,6 +1,6 @@
 # 表格範本庫（formlib）— 接手文件（Claude Code 用）
 
-更新：2026-12-09。新對話開始時會自動讀呢份，先睇完再動手。
+更新：2026-12-17。新對話開始時會自動讀呢份，先睇完再動手。
 （PDF編輯器 `pdf-form-tool` 係另一個程式，唔喺呢個 repo。）
 
 ## 1. 項目係乜
@@ -13,8 +13,17 @@ Sam 公司內部用嘅「表格範本庫」：單一檔案 HTML 嘅 PWA（pdf.js
 | 正式網址（GitHub Pages） | https://sam0610.github.io/formlib/ |
 | 舊預覽 Artifact（claude.ai，內容 v64） | https://claude.ai/artifact/7WhRQPa63hq2om7gXsVYEd |
 
-**現時版本：v64（程式 commit `82fc3fd`，`sw.js` cache `fl-shell-v63`）。**
-main 上面大部分 commit 係 Sam 喺程式入面發佈範本產生嘅（例如「發佈 XXX（SAM）」「修改資料 XXX」），只改 `data/`，唔會改程式。
+**現時版本：v65（Google 模式；`sw.js` cache `fl-shell-v64`）。**
+**v65 起後端改咗：** 範本同使用者名單放喺 Sam 嘅 Google Drive，經 Google Apps Script（`gas/Code.gs`）存取，用 Google 登入（私人 Gmail）+ 白名單。
+以後發佈範本**唔會再喺 GitHub 產生 commit**；`data/` 只係舊資料（GitHub 模式時代），等確認穩定後要清走（repo 公開，舊歷史有齊 PDF）。
+
+| Google 設定 | 值 |
+|---|---|
+| Apps Script 網址（`gasUrl`） | `https://script.google.com/macros/s/AKfycby8UEu5xXZetJFwSAmvuWr7Cov5h565rwcWn_3b_J0ll19CQwifdO80Skbdi3HkVMa66Q/exec` |
+| OAuth 用戶端 ID（`googleClientId`） | `408716658057-d7r43a05lb5d6gc8fnmhs62hs4hckt7k.apps.googleusercontent.com`（Google Cloud 專案 `supabase-aging`，已發佈） |
+| 私隱政策 | `privacy.html`（OAuth 品牌頁要求） |
+
+改 `gas/Code.gs` 之後，要 Sam 自己貼入 Apps Script，再「管理部署作業 → 編輯 → 新版本」（網址唔變）。步驟見 `gas/README.md`。Client secret 唔使用，唔好放入任何檔案。
 
 ## 2. 同 Sam 合作嘅規矩（必須遵守）
 
@@ -35,12 +44,16 @@ main 上面大部分 commit 係 Sam 喺程式入面發佈範本產生嘅（例�
 ## 4. 檔案結構
 
 ```
-index.html            全部程式（約 2,100 行）
+index.html            全部程式（約 2,200 行）
+beta.html             Google 模式測試頁（v65 前試用，現已同 index.html 一樣，可刪）
+privacy.html          私隱政策
+gas/Code.gs           Apps Script 後端（登入、名單、Drive 讀寫、電郵批准）
+gas/README.md         Google 設定步驟
 sw.js                 service worker（改版要升 fl-shell-vNN）
 manifest.webmanifest  PWA 設定
 fonts/font.ttf        中文黑體（Noto Sans CJK TC 繁體常用字子集，約 1.4MB）
 fonts/serif.ttf       中文明體（Noto Serif CJK TC 子集，約 2MB）
-data/                 index.json + files/*.pdf（範本資料，由程式自己提交，唔好手動改）
+data/                 舊 GitHub 模式範本資料（v65 起唔再用）
 icons/  README.md  CLAUDE.md
 ```
 
@@ -64,6 +77,7 @@ icons/  README.md  CLAUDE.md
 | v63 | 加密 PDF 可讀取：逐頁畫成 JPEG 重組成冇加密 PDF（上限 60 頁）；要開啟密碼就提示先移除 | `flattenEncrypted` `loadPdf` |
 | （字型） | 補 `fonts/font.ttf`、`fonts/serif.ttf`，修正發佈時「找不到中文字型」 | — |
 | v64 | 欄位「固定（唔俾填寫）」：右鍵選單 + 欄位設定剔選框；文字、剔選、單選、下拉都得（簽名唔得） | `f.fixed`、`.fb.fx`、`.fin.fx` |
+| v65 | Google 模式：Google 登入 + Apps Script + Drive；使用者名單（Sheet）、新申請電郵一撳批准／拒絕；PDF編輯器 v3.79.0 範本庫同步改用 Google 登入（共用 localStorage `flgd`） | `GD` `GDrive` `GDSESS` `renderGLogin` `showUsers`；`gas/Code.gs` |
 
 ### 「固定」點運作（v64）
 - 資料：`f.fixed`；單選組成組一齊固定。
@@ -74,6 +88,9 @@ icons/  README.md  CLAUDE.md
 ## 6. 已知限制同未做嘅嘢
 
 **已知限制**
+- Google 模式：每次讀寫經 Apps Script 約 1–3 秒；Apps Script 每日用量有上限；電郵每日最多約 100 封（私人 Gmail）。
+- 舊 `data/` 同 git 歷史仍然公開，未清。
+- NXPDF-Lite（`pdf-form-tool/lite/`）範本庫仲讀緊公開 GitHub `data/index.json`，未改 Google 登入。
 - 加密 PDF 轉成圖片版本：文字唔可以選取，檔案變大，最多 60 頁。（PDF編輯器用 qpdf wasm 真正解密，將來可以考慮照搬。）
 - `fonts/mono.ttf`（等寬）冇補，揀等寬字型加中文可能出錯。
 - 字型只有繁體常用字 + 粵語常用字，冷僻字顯示唔到。
@@ -81,6 +98,7 @@ icons/  README.md  CLAUDE.md
 - 其他閱讀器（iOS 內置、Foxit）會用字級 + Q 對齊重畫欄位，唔識 `FLSp/FLLh/FLFont`。
 
 **未測試（要老實講）**
+- Google 模式只用模擬 Google 喺本機測過；真 Google 登入、真電郵、大 PDF 經 Apps Script 傳送、速度，要靠 Sam 實際使用確認。
 - 「固定」欄位喺 Acrobat、Foxit、iPhone 內置閱讀器係咪真係鎖住。
 - 要開啟密碼嘅 PDF 嗰個提示。
 - Sam 嗰份實際加密 PDF（只用 qpdf 整嘅 AES-128／256 測試檔試過）。
@@ -90,6 +108,7 @@ icons/  README.md  CLAUDE.md
 
 - Node Playwright（`require('playwright')`），本機 `http.createServer` 開靜態伺服器（根目錄 = repo）。**HTML 一定要用 `Content-Type: text/html;charset=utf-8`**，否則中文變亂碼。
 - 冇網絡時：`page.route(/cdnjs\.cloudflare\.com|unpkg\.com/)` 將 CDN 轉去本機 `node_modules`：`pdfjs-dist/build/pdf.min.js`、`pdf.worker.min.js`、`pdf-lib/dist/pdf-lib.min.js`、`@pdf-lib/fontkit/dist/fontkit.umd.js`（`npm i playwright pdfjs-dist@3.11.174 pdf-lib@1.17.1 @pdf-lib/fontkit`，裝喺 repo 以外嘅目錄，唔好 commit `node_modules`）。
+- Google 模式測試：scratchpad 有 Apps Script 模擬器（喺 Node 用 vm 行 `gas/Code.gs`，假 DriveApp/SpreadsheetApp/MailApp），Playwright `page.route` 將 `script.google.com` 轉去模擬器、`accounts.google.com/gsi/client` 換成假登入掣。新 session 要重寫。
 - 冇登入入唔到範本庫：等 3 秒後直接喺 `page.evaluate` 叫函數，例如
   `S.ed = null; await startEditor(new File([bytes], 'x.pdf', {type:'application/pdf'}), 'x')` → 改 `S.ed.fields` → `await buildTemplate()` → 用 `PDFDocument.load` / `readFields` / `pdfjsLib.getDocument` 驗證。
 - 測試 PDF：用 pdf-lib 生成；加密檔 `qpdf --encrypt "" owner 256 -- base.pdf enc.pdf`。

@@ -1,4 +1,4 @@
-<title>表格範本庫 v60</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3b4fd1"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/svg+xml" href="icons/icon.svg"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="範本庫"></head><body>
+<title>表格範本庫</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3b4fd1"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/svg+xml" href="icons/icon.svg"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="範本庫"></head><body>
 <style>
 /* layout: sticky toolbar over a card grid (library) or a stack of PDF pages (fill / edit). PDF pages stay white paper in both themes. */
 :root{--bg:#f4f5f7;--surface:#fff;--hover:#eef1f6;--chip:#eef1f6;--ink:#1d2330;--mute:#667088;--line:#e1e4ea;
@@ -294,7 +294,22 @@ body.handmode .pages,body.handmode .pages *{cursor:grab!important}body.panning .
 .login input.t{width:100%;height:42px;margin:0;padding:0 12px;border-radius:9px}.login input.t:focus{outline:2px solid var(--pri-ink);outline-offset:0}
 .fld{position:relative;display:block}.eye{position:absolute;right:4px;top:4px;width:34px;height:34px;border:0;background:transparent;color:var(--mute);border-radius:8px;display:grid;place-items:center;cursor:pointer;padding:0}.eye:hover{background:var(--hover);color:var(--ink)}.eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .login .chk{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;cursor:pointer;width:fit-content}.login .chk input{width:16px;height:16px;margin:0;padding:0;accent-color:var(--pri);flex:none}
-.login .msg{color:var(--bad);font-size:12.5px;margin:-4px 0}.login.g .btn{height:42px;margin-top:0;font-weight:600;gap:6px}.login.g .btn .ic{width:16px;height:16px}
+.login .msg{color:var(--bad);font-size:12.5px;margin:-4px 0}
+.msg.bx{background:var(--bad-soft);border-radius:9px;padding:10px 12px;margin:0}
+.login .gbtn{min-height:44px;display:flex;justify-content:center;align-items:center}
+.av{width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
+.who{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:12.5px;margin-right:4px;min-width:0}
+.who .tl{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who.big{display:flex;gap:10px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--ink)}
+.who.big .av{width:32px;height:32px;font-size:14px}
+.dlg.ul{width:min(520px,100%)}
+.urow{display:flex;gap:6px;margin:10px 0}.urow input{flex:1;min-width:0}.urow select{flex:none;width:auto}
+.urow select{height:36px;border:1px solid var(--line);border-radius:9px;font:inherit;background:var(--bg);color:var(--ink);padding:0 6px}
+.ul .vi .em{flex:1;min-width:0;font-size:13px}.ul .vi .em div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ul .vi .em div+div{color:var(--mute);font-size:11.5px}
+.ul .vi.pd{background:var(--warn-soft)}.ul .vi.rj{opacity:.6}
+.ul .chip{border:0;white-space:nowrap;font:inherit;font-size:11.5px;cursor:pointer}.ul .chip:disabled{cursor:default}
+.ul .chip.ad{background:var(--pri-soft);color:var(--pri-ink)}.ul .chip.us{color:var(--mute)}.ul .chip.pdc{background:transparent;color:var(--warn-ink);cursor:default}
+.btn.sm{height:28px;padding:0 10px}.login.g .btn{height:42px;margin-top:0;font-weight:600;gap:6px}.login.g .btn .ic{width:16px;height:16px}
 .login .ft{border-top:1px solid var(--line);margin:2px -22px 0;padding:12px 22px 0;display:flex;justify-content:center}.login .lk{border:0;background:transparent;color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer;padding:2px;text-decoration:underline;text-underline-offset:3px}.login .lk:hover{color:var(--pri-ink)}
 .fck[type=checkbox]{-webkit-appearance:none;appearance:none;background-color:rgba(220,232,255,.6);border:0;border-radius:2px;cursor:pointer}
 .fck[type=checkbox]:hover{background-color:rgba(190,212,255,.85)}.fck[type=checkbox]:focus-visible{outline:2px solid #2457d6;outline-offset:1px}
@@ -345,13 +360,16 @@ body.handmode .pages,body.handmode .pages *{cursor:grab!important}body.panning .
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
 <div id="app"></div>
-<script>window.APP_CONFIG = { githubRepo: 'sam0610/formlib', githubBranch: 'main', githubDir: 'data' };</script>
+<script>window.APP_CONFIG = { githubRepo: 'sam0610/formlib', githubBranch: 'main', githubDir: 'data', gasUrl: 'https://script.google.com/macros/s/AKfycby8UEu5xXZetJFwSAmvuWr7Cov5h565rwcWn_3b_J0ll19CQwifdO80Skbdi3HkVMa66Q/exec', googleClientId: '408716658057-d7r43a05lb5d6gc8fnmhs62hs4hckt7k.apps.googleusercontent.com' };</script>
 <script>
 'use strict';
 const CFG = window.APP_CONFIG || {};
 const PREVIEW = !!window.APP_PREVIEW;
 const CLOUD = !!(CFG.supabaseUrl && CFG.supabaseKey && window.supabase);
-const GH = (!CLOUD && CFG.githubRepo) ? { repo: CFG.githubRepo, branch: CFG.githubBranch || 'main', dir: String(CFG.githubDir || 'formlib').replace(/^\/+|\/+$/g, '') } : null;
+/* Google 模式：Google 登入 + Apps Script（gas/Code.gs）+ Sam 嘅私人 Google Drive；兩個設定都有先開 */
+const GD = (!CLOUD && CFG.gasUrl && CFG.googleClientId) ? { url: CFG.gasUrl, cid: CFG.googleClientId } : null;
+let GDSESS = ''; try { GDSESS = localStorage.getItem('flgd') || ''; } catch (e) { }
+const GH = (!CLOUD && !GD && CFG.githubRepo) ? { repo: CFG.githubRepo, branch: CFG.githubBranch || 'main', dir: String(CFG.githubDir || 'formlib').replace(/^\/+|\/+$/g, '') } : null;
 let GHTOKEN = ''; try { GHTOKEN = localStorage.getItem('flgh') || ''; } catch (e) { }
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const { PDFDocument, PDFButton, PDFTextField, PDFCheckBox, PDFDropdown, PDFRadioGroup, PDFOptionList } = PDFLib;
@@ -432,7 +450,7 @@ const IC = {
   wand:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15v4M17 17h4"/>',
   trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>', download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   upload:'<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>', edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
-  back:'<path d="M15 5l-7 7 7 7"/>', check:'<path d="M5 12l5 5L20 7"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>', check:'<path d="M5 12l5 5L20 7"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.2.6 3.5 2.4 3.5 5.2"/>',
   logout:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>', history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
   text:'<path d="M4 7V5h16v2M12 5v14M9 19h6"/>', multi:'<path d="M4 6h16M4 12h16M4 18h10"/>',
   checkbox:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>', dropdown:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 11l3 3 3-3"/>',
@@ -622,13 +640,40 @@ const GHub = {
   async updateInfo(t, info) { await this.mutate(items => items.map(x => x.name === t.name && !x.draft ? { ...x, ...info } : x), `修改資料 ${t.name}`); },
   async verify() { const r = await this.api(''); if (!r.ok) return false; const j = await r.json(); return !!(j.permissions && (j.permissions.push || j.permissions.admin)); }
 };
-const Store = CLOUD ? Cloud : GH ? GHub : Local;
+/* Google 模式：所有讀寫經 Apps Script（以 Sam 身份存取 Drive）；請求用 text/plain 避免 CORS 預檢 */
+const GDrive = {
+  async call(action, args = {}) {
+    let r; try { r = await fetch(GD.url, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...args, action, session: GDSESS }) }); }
+    catch (e) { throw new Error('連唔到伺服器，請檢查網絡'); }
+    if (!r.ok) throw new Error('伺服器錯誤 ' + r.status);
+    let j; try { j = await r.json(); } catch (e) { throw new Error('伺服器回應唔正常（Apps Script 部署設定可能有問題）'); }
+    if (!j.ok) { const e = new Error(j.error || '未知錯誤'); e.code = j.code; e.user = j.user; throw e; }
+    return j;
+  },
+  async list() { const { items } = await this.call('list'); return items.sort((a, b) => b.created_at.localeCompare(a.created_at)); },
+  async getBlob(t) { const { b64 } = await this.call('file', { id: t.file_path }); return new Blob([GHub.ub64(b64)], { type: 'application/pdf' }); },
+  async pack(meta, blob) { const { thumb, ...m } = meta; return { meta: m, pdf: GHub.b64(new Uint8Array(await blob.arrayBuffer())), thumb: thumb ? thumb.split(',')[1] : '' }; },
+  async publish(meta, blob, dropId) { await this.call('publish', { ...(await this.pack(meta, blob)), dropId: dropId || '' }); },
+  async saveDraft(meta, blob, id) { return (await this.call('saveDraft', { ...(await this.pack(meta, blob)), id: id || '' })).id; },
+  async setActive(t) { await this.call('setActive', { id: t.id }); },
+  async deactivate(t) { await this.call('deactivate', { id: t.id }); },
+  async remove(t) { await this.call('remove', { id: t.id }); },
+  async setNote(t, note) { await this.call('setNote', { id: t.id, note }); },
+  async updateInfo(t, info) { await this.call('updateInfo', { name: t.name, info }); }
+};
+const Store = CLOUD ? Cloud : GD ? GDrive : GH ? GHub : Local;
 
 /* ---------- state ---------- */
 const S = { zoom: 1, view: 'library', all: [], q: '', cat: '', user: null, admin: !CLOUD && !GH, fill: null, ed: null, sideOpen: undefined, closed: new Set() };
 const NONE = '__none';
 
 async function initAuth() {
+  if (GD) {
+    S.user = null; S.admin = false; S.gdMsg = ''; if (!GDSESS) return;
+    try { const { user } = await GDrive.call('me'); S.user = user; S.admin = user.role === 'admin'; }
+    catch (e) { if (e.code === 'auth' || e.code === 'pending') { gdForget(); S.gdMsg = e.code === 'auth' ? e.message : ''; S.gdPending = e.code === 'pending' ? e.user : null; } else S.gdMsg = e.message; }
+    return;
+  }
   if (GH) { S.user = null; S.admin = false; if (GHTOKEN) { try { S.admin = await GHub.verify(); } catch (e) { } if (!S.admin) { GHTOKEN = ''; try { localStorage.removeItem('flgh'); } catch (e) { } } } return; }
   if (!CLOUD) { S.user = { email: '本機模式' }; S.admin = true; return; }
   sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
@@ -643,8 +688,8 @@ async function refresh() { try { S.all = await Store.list(); } catch (e) { conso
 const LOGO = '<svg class="lg" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#3b4fd1"/><rect x="110" y="110" width="140" height="140" rx="30" fill="#fff"/><path d="M148 182l28 28 48-58" fill="none" stroke="#3b4fd1" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fff"><rect x="262" y="110" width="140" height="140" rx="30" fill-opacity=".55"/><rect x="290" y="150" width="84" height="14" rx="7"/><rect x="290" y="182" width="56" height="14" rx="7"/><rect x="110" y="262" width="140" height="140" rx="30" fill-opacity=".55"/><rect x="138" y="302" width="84" height="14" rx="7"/><rect x="138" y="334" width="56" height="14" rx="7"/><rect x="262" y="262" width="140" height="140" rx="30" fill-opacity=".55"/><rect x="288" y="306" width="88" height="52" rx="12" fill="none" stroke="#fff" stroke-width="10"/><rect x="306" y="319" width="7" height="26" rx="3.5"/></g></svg>';
 const app = $('#app');
 function header(extra = '') {
-  return `<div class="hdr"><div class="logo">${LOGO}<span>表格範本庫 <small style="font-weight:500;color:var(--mute);font-size:11px">v64</small></span></div>${extra ? '' : '<div class="sp"></div>'}${extra}
-  ${CLOUD ? ibl('logout', 'logout', '登出', `登出 ${S.user ? S.user.email : ''}`) : GH ? (S.admin ? ibl('ghout', 'logout', '登出', '主管登出') : ibl('ghin', 'lock', '主管登入', '主管登入（發佈／修改範本）')) : `<span class="badge" title="資料只存於此瀏覽器，未連接雲端">${ic('device', 13)} ${PREVIEW ? '示範' : '本機'}</span>`}</div>`;
+  return `<div class="hdr"><div class="logo">${LOGO}<span>表格範本庫 <small style="font-weight:500;color:var(--mute);font-size:11px">v65</small></span></div>${extra ? '' : '<div class="sp"></div>'}${extra}
+  ${CLOUD ? ibl('logout', 'logout', '登出', `登出 ${S.user ? S.user.email : ''}`) : GD ? `<span class="who" title="${esc(S.user ? S.user.email : '')}"><span class="av">${esc(avatarCh(S.user))}</span><span class="tl">${esc(S.user ? (S.user.name || S.user.email) : '')}${S.admin ? ' · 主管' : ''}</span></span>${S.admin ? ibl('users', 'users', '名單', '使用者名單（邊個可以入範本庫）') : ''}${ibl('gdout', 'logout', '登出', '登出 Google 帳戶')}` : GH ? (S.admin ? ibl('ghout', 'logout', '登出', '主管登出') : ibl('ghin', 'lock', '主管登入', '主管登入（發佈／修改範本）')) : `<span class="badge" title="資料只存於此瀏覽器，未連接雲端">${ic('device', 13)} ${PREVIEW ? '示範' : '本機'}</span>`}</div>`;
 }
 function renderLogin(msg = '') {
   app.innerHTML = `<div class="login"><h2>${ic('lock')} 登入表格範本庫</h2>
@@ -705,6 +750,65 @@ async function renderGate(msg = '', mode = '') {
   const f = $('#pw') || $('#gt'); if (f) f.focus();
 }
 
+/* ---------- Google 登入（私人 Gmail）+ 使用者名單 ---------- */
+function gdForget() { GDSESS = ''; try { localStorage.removeItem('flgd'); } catch (e) { } }
+const avatarCh = u => { const n = u ? (u.name || u.email || '') : ''; return (n.trim()[0] || '?').toUpperCase(); };
+const AVC = ['#8e6bd8', '#1f9d6b', '#e8772e', '#2457d6', '#c2417a', '#0f8a9d'];
+const avatar = u => { const k = [...(u.email || '')].reduce((a, c) => a + c.charCodeAt(0), 0); return `<span class="av" style="background:${u.role === 'pending' ? '#9aa1b0' : AVC[k % AVC.length]}">${esc(avatarCh(u))}</span>`; };
+let gisP = null;
+function loadGIS() { return gisP || (gisP = new Promise((ok, no) => { if (window.google && google.accounts && google.accounts.id) return ok(); const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => ok(); s.onerror = () => { gisP = null; no(new Error('載入 Google 登入失敗，請檢查網絡')); }; document.head.appendChild(s); })); }
+async function renderGLogin(msg = '', pending = null) {
+  const box = inner => { app.innerHTML = `<div class="login g">${inner}</div>`; };
+  if (pending) {
+    box(`<h2 style="font-size:16px">未獲授權</h2><div class="who big">${avatar(pending)}<div><b>${esc(pending.name || '')}</b><div class="note" style="margin:0">${esc(pending.email)}</div></div></div>
+    <div class="msg bx">呢個 Gmail 未登記，請搵主管加入名單。</div><p class="note">主管喺「使用者名單」會見到你嘅申請，批准後再登入一次就得。</p>
+    <button class="btn" id="gsw">轉另一個 Google 帳戶</button><button class="btn" id="grt">我已獲批准，再試一次</button>`);
+    $('#gsw').onclick = () => { try { google.accounts.id.disableAutoSelect(); } catch (e) { } renderGLogin(); };
+    $('#grt').onclick = () => renderGLogin();
+    return;
+  }
+  box(`<h2>${LOGO} 表格範本庫</h2><p class="note">請用已登記嘅 Gmail 登入。未登記嘅帳戶睇唔到任何範本。</p>
+    <div id="gbtn" class="gbtn"><div class="spin" style="margin:0 auto"></div></div><div id="gm" class="msg" role="alert" ${msg ? '' : 'hidden'}>${esc(msg)}</div>
+    <div class="ft note" style="text-align:center">登入一次之後，呢部機會記住 30 日（可隨時登出）</div>`);
+  const fail = m => { const g = $('#gm'); if (g) { g.textContent = m; g.hidden = !m; } };
+  try { await loadGIS(); } catch (e) { $('#gbtn').innerHTML = ''; return fail(e.message); }
+  google.accounts.id.initialize({
+    client_id: GD.cid, auto_select: false, cancel_on_tap_outside: true, ux_mode: 'popup',
+    callback: async r => {
+      fail(''); $('#gbtn').style.opacity = .5;
+      try {
+        const j = await GDrive.call('login', { credential: r.credential });
+        if (j.status === 'pending') return renderGLogin('', j.user);
+        GDSESS = j.session; try { localStorage.setItem('flgd', GDSESS); } catch (e) { }
+        S.user = j.user; S.admin = j.user.role === 'admin'; app.innerHTML = '<div class="spin"></div>'; await refresh(); renderLibrary();
+      } catch (e) { $('#gbtn').style.opacity = 1; fail(e.message); }
+    }
+  });
+  $('#gbtn').innerHTML = '';
+  google.accounts.id.renderButton($('#gbtn'), { theme: 'outline', size: 'large', shape: 'rectangular', text: 'signin_with', locale: 'zh-TW', width: Math.min(296, $('#gbtn').clientWidth || 296) });
+}
+const rel = iso => { if (!iso) return '未登入過'; const d = Math.floor((Date.now() - new Date(iso)) / 864e5); return '最後登入：' + (d <= 0 ? '今日' : d === 1 ? '昨日' : d + ' 日前'); };
+function showUsers() {
+  const m = modal('<div class="spin"></div>'); $('.dlg', m).classList.add('ul');
+  const draw = async () => {
+    let j; try { j = await GDrive.call('users'); } catch (e) { $('.dlg', m).innerHTML = `<p class="msg">${esc(e.message)}</p><div class="acts"><button class="btn" id="ux">關閉</button></div>`; $('#ux', m).onclick = () => m.remove(); return; }
+    const ord = { pending: 0, admin: 1, user: 2, rejected: 3 }, us = j.users.sort((a, b) => ord[a.role] - ord[b.role] || a.email.localeCompare(b.email));
+    $('.dlg', m).innerHTML = `<h3>使用者名單</h3><p class="note">只有名單上嘅 Gmail 先可以開範本庫。名單存喺你 Google Drive 嘅 Google Sheet。</p>
+    <div class="row urow"><input id="ue" type="email" placeholder="輸入 Gmail，例如 abc@gmail.com" autocomplete="off"><select id="ur"><option value="user">同事</option><option value="admin">主管</option></select><button class="btn pri" id="ua">加入</button></div>
+    <div class="vlist">${us.map(u => `<div class="vi ${u.role === 'pending' ? 'pd' : u.role === 'rejected' ? 'rj' : ''}">${avatar(u)}<div class="em"><div>${esc(u.email)}</div><div>${u.role === 'pending' || u.role === 'rejected' ? (u.role === 'pending' ? '申請中 · ' : '已拒絕 · 申請於 ') + esc(fmtDate(u.requested_at)) : esc((u.name ? u.name + ' · ' : '') + rel(u.last_login))}</div></div>
+      ${u.role === 'pending' || u.role === 'rejected' ? `<span class="chip pdc">${u.role === 'pending' ? '待批准' : '已拒絕'}</span><button class="btn pri sm" data-ok="${esc(u.email)}">批准</button>` : `<button class="chip ${u.role === 'admin' ? 'ad' : 'us'}" data-rl="${esc(u.email)}" ${u.email === j.owner ? 'disabled title="擁有人一定係主管"' : 'title="撳一下轉換主管／同事"'}>${u.role === 'admin' ? '主管' : '同事'}</button>`}
+      ${u.email === j.owner || u.email === S.user.email ? '<span style="width:26px"></span>' : `<button class="ib dng" data-rm="${esc(u.email)}" title="${u.role === 'pending' ? '拒絕申請' : u.role === 'rejected' ? '從名單刪除（佢可以再申請）' : '移除'}">${ic('x', 16)}</button>`}</div>`).join('') || '<p class="note">未有使用者</p>'}</div>
+    <div class="acts"><button class="btn" id="ux">關閉</button></div>`;
+    const run = async (fn, okMsg) => { try { await fn(); toast(okMsg); await draw(); } catch (e) { toast(e.message, true); } };
+    const add = () => { const e = $('#ue', m).value.trim(); if (!e) return; run(() => GDrive.call('setUser', { email: e, role: $('#ur', m).value }), '已加入'); };
+    $('#ua', m).onclick = add; $('#ue', m).onkeydown = e => { if (e.key === 'Enter') add(); };
+    $('#ux', m).onclick = () => m.remove();
+    m.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => run(() => GDrive.call('setUser', { email: b.dataset.ok, role: 'user' }), '已批准'));
+    m.querySelectorAll('[data-rl]').forEach(b => b.onclick = () => { const u = us.find(x => x.email === b.dataset.rl); run(() => GDrive.call('setUser', { email: u.email, role: u.role === 'admin' ? 'user' : 'admin' }), '已更改'); });
+    m.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const u = us.find(x => x.email === b.dataset.rm); if (u.role === 'pending') return run(() => GDrive.call('setUser', { email: u.email, role: 'rejected' }), '已拒絕'); if (!(await ask(u.role === 'rejected' ? `從名單刪除 ${u.email}？刪除後佢可以再申請` : `移除 ${u.email}？佢會即時入唔到範本庫`))) return; run(() => GDrive.call('delUser', { email: u.email }), '已移除'); });
+  };
+  draw();
+}
 function ghLogin() {
   const m = modal(`<h3>${ic('lock')} 主管登入</h3><p class="note">貼上有「${esc(GH.repo)}」寫入權限的 GitHub token。用家不需要登入。</p>
   <div class="row"><input id="gt" type="password" placeholder="github_pat_…" autocomplete="off"></div>
@@ -755,6 +859,8 @@ app.addEventListener('click', async e => {
     if (act === 'logout') { await sb.auth.signOut(); S.user = null; S.admin = false; return renderLogin(); }
     if (act === 'ghout') { GHTOKEN = ''; try { localStorage.removeItem('flgh'); } catch (e) { } S.admin = false; return renderGate(); }
     if (act === 'ghin') return renderGate();
+    if (act === 'gdout') { gdForget(); S.user = null; S.admin = false; try { window.google && google.accounts.id.disableAutoSelect(); } catch (e2) { } return renderGLogin(); }
+    if (act === 'users') return showUsers();
     if (act === 'new') return pickPdf();
     if (act === 'side') { S.sideOpen = !S.sideOpen; return renderLibrary(); }
     if (act === 'role') { S.admin = !S.admin; return renderLibrary(); }
@@ -2093,7 +2199,7 @@ app.addEventListener('click', async e => {
         const { bytes, thumb } = await P.build();
         const by = $('#mb', m).value.trim(); try { localStorage.setItem('fl_by', by); } catch (e) { }
         await P.up(() => Store.publish({ name, by, code: $('#mcd', m).value.trim(), category: $('#mc', m).value.trim(), note: $('#mt', m).value.trim(), field_count: new Set(E.fields.map(f => f.name)).size, thumb }, new Blob([bytes], { type: 'application/pdf' }), E.draftId), bytes);
-        if (E.draftId && !GH) { try { await Store.remove({ id: E.draftId, file_path: (S.all.find(x => x.id === E.draftId) || {}).file_path }); } catch (e2) { console.warn(e2); } }
+        if (E.draftId && !GH && !GD) { try { await Store.remove({ id: E.draftId, file_path: (S.all.find(x => x.id === E.draftId) || {}).file_path }); } catch (e2) { console.warn(e2); } }
         P.ok('已發佈'); m.remove(); S.ed = null; await refresh(); renderLibrary(); toast('已發佈');
       } catch (er) { console.error(er); P.fail(er); k.disabled = false; toast('發佈失敗：' + (er.message || er), true); }
     };
@@ -2104,6 +2210,8 @@ async function boot() {
   await initAuth();
   if (CLOUD && !S.user) return renderLogin();
   if (GH && !S.admin) return renderGate();
+  if (GD && !S.user) return renderGLogin(S.gdMsg, S.gdPending);
+  app.innerHTML = '<div class="spin"></div>';
   await refresh();
   renderLibrary();
 }
